@@ -1,0 +1,21 @@
+{
+  "name": "binary-minecraft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "二分 Minecraft：用最少的是/否问题，猜出 Minecraft 26.4.1 中的任意一个物品形态或方块状态。",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "build:tree": "node scripts/build-tree.mjs",
+    "build": "node scripts/build-data.mjs && node scripts/build-tree.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs",
+    "start": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "play": "node scripts/play-cli.mjs"
+  }
+}

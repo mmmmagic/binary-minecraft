@@ -1,0 +1,21 @@
+{
+  "minecraftVersion": "26.4.1",
+  "generatedFrom": "mcmeta branches pinned as of 2026-12-23; PrismarineJS minecraft-data master pinned commit",
+  "pins": {
+    "mcmetaData": "93f647598f771018ac698ffdcef9360229ebab57",
+    "mcmetaSummary": "9c21358fc037157af15c05b7dc73484f2e6cfa2b",
+    "mcmetaAssetsJson": "bca30fb35b4f64e0e0874a5039d1868ea62af7ed",
+    "prismarineData": "0472b895985a7be903a86dfd8ce814c1edb8d8d2",
+    "prismarineVersion": "26.1"
+  },
+  "urls": {
+    "registries": "https://raw.githubusercontent.com/misode/mcmeta/summary/registries/data.min.json",
+    "itemComponents": "https://raw.githubusercontent.com/misode/mcmeta/summary/item_components/data.min.json",
+    "blocks": "https://raw.githubusercontent.com/misode/mcmeta/summary/blocks/data.min.json",
+    "langZhCn": "https://raw.githubusercontent.com/misode/mcmeta/bca30fb35b4f64e0e0874a5039d1868ea62af7ed/assets/minecraft/lang/zh_cn.json",
+    "dataTar": "https://codeload.github.com/misode/mcmeta/tar.gz/93f647598f771018ac698ffdcef9360229ebab57",
+    "prismarineBlocks": "https://raw.githubusercontent.com/PrismarineJS/minecraft-data/0472b895985a7be903a86dfd8ce814c1edb8d8d2/data/pc/26.1/blocks.json",
+    "prismarineItems": "https://raw.githubusercontent.com/PrismarineJS/minecraft-data/0472b895985a7be903a86dfd8ce814c1edb8d8d2/data/pc/26.1/items.json"
+  },
+  "fetchedAt": "2026-12-22T17:05:37.685Z"
+}

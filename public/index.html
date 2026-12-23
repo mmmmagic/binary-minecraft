@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>二分方块 — 想一个物品或方块状态，让问题减半</title>
+  <meta name="description" content="二分方块：用尽量少、尽量对半的 yes / no 问题，猜出 Minecraft 26.4.1 的任意物品形态或任意方块状态。共 39,526 个候选。">
+  <meta name="theme-color" content="#E7EFE9">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="二分方块 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="12" fill="#1F805B"/>
+          <rect x="18" y="2" width="12" height="12" fill="#8FD4B2"/>
+          <rect x="2" y="18" width="12" height="12" fill="#E8AA2B"/>
+          <rect x="18" y="18" width="12" height="12" fill="#13251E"/>
+          <path d="M14 8h4M16 8v16M16 14h2" stroke="#13251E" stroke-width="2" fill="none"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">二分方块</span>
+          <span class="brand-tag">MC 26.4.1</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#/" data-nav="home">首页</a>
+        <a href="#/play" data-nav="play">开始二分</a>
+        <a href="#/tree" data-nav="tree">树与数据</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="load-error" class="wrap load-error" hidden role="alert">
+    <strong>数据没有加载成功。</strong>
+    <span id="load-error-detail"></span>
+    <button type="button" class="btn btn-sm btn-primary" onclick="location.reload()">重新载入</button>
+  </div>
+
+  <main id="main">
+    <!-- ============================== 首页 ============================== -->
+    <section id="view-home" class="view">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="kicker"><span class="pixel-dot" aria-hidden="true"></span>Minecraft 26.4.1 · 物品形态 + 方块状态 二分树</p>
+          <h1 id="home-title">想一个物品或状态，<br><span class="hl-split">让问题减半。</span></h1>
+          <p class="lede">心里想一个 Minecraft 候选——可以是背包里的<strong>物品形态</strong>，也可以是<strong>任意方块状态</strong>（朝向、含水、红石强度、音符……全都算）。二分方块用 <strong id="home-count">39,526</strong> 个候选备好了一整棵决策树：通常 <strong id="home-avg">15.75</strong> 个问题、最多 <strong id="home-max">20</strong> 个问题就能锁定答案，而且每一问都尽量把剩下的选项对半分。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#/play">开始猜一个 →</a>
+            <a class="btn btn-ghost" href="#/tree">看看这棵树</a>
+          </div>
+          <p class="hero-note" id="hero-note">每一格就是一个候选：物品形态与方块的每一种状态都单独成格，同一种方块的各个状态排在一起。</p>
+        </div>
+
+        <div class="wall-frame">
+          <div class="wall-head">
+            <strong>候选墙</strong>
+            <span id="home-wall-count">39,526 个候选 · 一格一位</span>
+            <span class="wall-readout" id="home-wall-readout">把鼠标放到格子上，看看它是什么</span>
+          </div>
+          <div class="wall-canvas-wrap">
+            <canvas id="home-wall" width="1592" height="1592" role="img" aria-label="候选墙：所有物品形态与方块状态，一格一位"></canvas>
+          </div>
+          <div class="wall-foot" aria-label="颜色图例">
+            <span><i style="--c:#C95E7C"></i>颜色变种</span>
+            <span><i style="--c:#8A6A43"></i>木材</span>
+            <span><i style="--c:#7C8A8F"></i>石材</span>
+            <span><i style="--c:#C26F40"></i>铜 / 矿石</span>
+            <span><i style="--c:#3B5FB8"></i>金属与装备</span>
+            <span><i style="--c:#E58B3A"></i>食物</span>
+            <span><i style="--c:#2E9460"></i>植物</span>
+            <span><i style="--c:#1D979E"></i>功能方块</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="scoreboard" aria-label="关键指标">
+          <div class="sb-cell">
+            <span class="sb-label">候选总数</span>
+            <strong class="sb-num sb-mint" id="sb-n">39,526</strong>
+            <span class="sb-sub" id="sb-n-sub">1,686 物品形态 + 37,840 方块状态</span>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">平均问题数</span>
+            <strong class="sb-num sb-gold" id="sb-avg">15.75</strong>
+            <span class="sb-sub" id="sb-avg-sub">理论下限 15.34</span>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">最坏情况</span>
+            <strong class="sb-num sb-paper" id="sb-max">20</strong>
+            <span class="sb-sub" id="sb-max-sub">信息论下限 16 问</span>
+          </div>
+          <div class="sb-cell">
+            <span class="sb-label">几乎对半</span>
+            <strong class="sb-num sb-mint" id="sb-bal">92.9%</strong>
+            <span class="sb-sub" id="sb-bal-sub">1,157 刀完全对半</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="wrap method" id="how">
+        <div class="section-head">
+          <h2>三步，把大海捞针变成对半切</h2>
+          <a class="text-link" href="#/tree">看整棵树的统计 →</a>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-no">01</span>
+            <div>
+              <h3>先列全候选：<span id="step1-n">39,526</span> 个</h3>
+              <p id="step1-detail">1,686 个物品形态（能拿在手上的那个“东西”）+ 37,840 个方块状态（同一个方块的不同朝向、含水、强度、年龄等属性组合，每一种都单独算一个答案）。</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no">02</span>
+            <div>
+              <h3>再备好问题：静态题库 + 动态属性题</h3>
+              <p id="step2-detail">题库里有 299 道不重复的静态语义题（标签、配方、组件、颜色、系列、方块状态存在性……），建树时还会针对当前剩下的状态现场生成属性取值题，比如“朝向是东吗？”“红石强度在 0–7 之间吗？”。</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no">03</span>
+            <div>
+              <h3>每一刀都尽量对半</h3>
+              <p id="step3-detail">每个节点都在所有可用问题里挑“较大一侧最小、其次差值最小”的那个；小集合切不匀时用候选名单兜底。结果：最多 20 问，平均 15.75 问，距信息论下限只差 0.41 问。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="wrap">
+        <div class="cta-band">
+          <div>
+            <h2 id="cta-title">最多 20 个问题，见分晓。</h2>
+            <p id="cta-sub">想一个物品或方块状态，从第一问开始回答“是 / 否”。</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="#/play">开始二分 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 游戏 ============================== -->
+    <section id="view-play" class="view" hidden>
+      <div class="wrap">
+        <div class="play-shell">
+          <div class="play-main">
+            <div class="play-topline">
+              <div class="play-meta">
+                <span class="q-index" id="q-index">第 1 问</span>
+                <span class="group-badge" id="q-group" data-g="recipe">配方来源</span>
+                <span class="q-remaining" id="q-remaining">还有 39,526 个候选</span>
+              </div>
+              <div class="progress" id="progress" aria-hidden="true"></div>
+            </div>
+
+            <article class="q-card" id="q-card" aria-labelledby="q-text">
+              <div class="q-body" id="q-body"></div>
+              <div class="q-split">
+                <div class="split-bar" id="split-bar" role="img" aria-label="回答“是”与“否”的候选比例">
+                  <span class="sb-y" id="split-y" style="width:50%"></span>
+                  <span class="sb-n" id="split-n" style="width:50%"></span>
+                </div>
+                <div class="split-labels">
+                  <span class="split-yes" id="split-yes">是 · 0 个</span>
+                  <span class="split-no" id="split-no">否 · 0 个</span>
+                </div>
+              </div>
+              <div class="q-actions">
+                <button type="button" class="btn-answer btn-yes" id="btn-yes">
+                  <span class="ans-main">是，符合</span>
+                  <span class="ans-sub" id="yes-sub">剩 0 个候选</span>
+                  <kbd>Y</kbd>
+                </button>
+                <button type="button" class="btn-answer btn-no" id="btn-no">
+                  <span class="ans-main">否，不符合</span>
+                  <span class="ans-sub" id="no-sub">剩 0 个候选</span>
+                  <kbd>N</kbd>
+                </button>
+              </div>
+            </article>
+
+            <article class="reveal-card" id="reveal-card" hidden aria-live="polite"></article>
+
+            <div class="play-below">
+              <div class="history">
+                <span class="below-label">作答记录</span>
+                <div class="history-list" id="history-list"></div>
+              </div>
+              <div class="tools">
+                <button type="button" class="btn-tool" id="btn-undo">撤销上一步 <kbd>U</kbd></button>
+                <button type="button" class="btn-tool" id="btn-restart">重新开始 <kbd>R</kbd></button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="play-side" aria-label="候选统计">
+            <div class="side-count" id="side-count">
+              <span class="side-label">剩余候选</span>
+              <strong class="side-num" id="side-count-num">39,526</strong>
+              <div class="side-bar"><span id="side-bar-fill" style="width:100%"></span></div>
+              <p class="side-note" id="side-note">从全库出发，每一问都会砍掉一部分。</p>
+            </div>
+            <div class="side-wall">
+              <div class="side-wall-head">
+                <strong>候选墙</strong>
+                <span id="play-wall-readout">亮色为剩余候选</span>
+              </div>
+              <div class="side-wall-canvas">
+                <canvas id="play-wall" width="1592" height="1592" role="img" aria-label="候选墙：亮色格子为当前仍可能的候选"></canvas>
+              </div>
+              <div class="side-legend">
+                <span><i></i>剩余候选</span>
+                <span><i class="ghost"></i>已排除</span>
+                <span><i class="gold"></i>答案</span>
+              </div>
+            </div>
+            <div class="side-keys">
+              <span><kbd>Y</kbd> 是</span>
+              <span><kbd>N</kbd> 否</span>
+              <span><kbd>U</kbd> 撤销</span>
+              <span><kbd>R</kbd> 重开</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 树与数据 ============================== -->
+    <section id="view-tree" class="view" hidden>
+      <div class="wrap">
+        <div class="tree-head">
+          <div>
+            <p class="kicker"><span class="pixel-dot" aria-hidden="true"></span>整棵树 · <span id="tree-kicker-n">39,526</span> 条路径</p>
+            <h1>这棵树长什么样？</h1>
+            <p class="lede" id="tree-lede">39,526 个候选（1,686 个物品形态 + 37,840 个方块状态）被 39,525 次提问分到各自的叶子上。每个节点的问题，都是当时能让最大一侧候选数最小的那一问。</p>
+          </div>
+          <div class="stamp" aria-label="数据版本">
+            <span>MC <strong id="stamp-ver">26.4.1</strong></span>
+            <span><strong id="stamp-n">39,526</strong> 个候选</span>
+            <span><strong id="stamp-max">20</strong> 问以内</span>
+          </div>
+        </div>
+
+        <section class="crown-panel" aria-labelledby="crown-title">
+          <div class="crown-head">
+            <div>
+              <h2 id="crown-title">39,526 个叶子，一张图看完</h2>
+              <p id="crown-sub">每一层是一问，叶子的位置按候选顺序排开。把 3.9 万个叶子缩小到一张图里，深色是主干，彩色的是最终答案。</p>
+            </div>
+            <div class="crown-legend" aria-label="节点类型图例">
+              <span><i class="lg-sem"></i>语义题 <b id="lg-sem-n">×0</b></span>
+              <span><i class="lg-prop"></i>属性值题 <b id="lg-prop-n">×0</b></span>
+              <span><i class="lg-let"></i>字母定位 <b id="lg-let-n">×0</b></span>
+              <span><i class="lg-list"></i>候选名单 <b id="lg-list-n">×0</b></span>
+            </div>
+          </div>
+          <canvas id="tree-crown" height="520" role="img" aria-label="整棵二分树的缩略图：节点按问题类型着色，叶子按候选颜色着色"></canvas>
+        </section>
+
+        <div class="tree-grid">
+          <section class="panel" aria-labelledby="hist-title">
+            <div class="panel-head">
+              <h2 id="hist-title">问题数分布</h2>
+              <p id="hist-sub">平均 15.75 问，最多 20 问。</p>
+            </div>
+            <div class="hist" id="depth-hist" role="img" aria-label="每个问题数对应的候选数量分布"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="types-title">
+            <div class="panel-head">
+              <h2 id="types-title">39,525 次分割都在切什么</h2>
+              <p id="types-sub">按问题来源统计每个内部节点的类型。</p>
+            </div>
+            <div class="type-bar" id="type-bar" role="img" aria-label="不同问题类型的节点占比"></div>
+            <ul class="type-legend" id="type-legend"></ul>
+          </section>
+        </div>
+
+        <div class="tree-grid tree-grid-wide">
+          <section class="panel" aria-labelledby="topq-title">
+            <div class="panel-head">
+              <h2 id="topq-title">被问得最多的静态问题</h2>
+              <p id="topq-sub">只统计题库存的语义题；动态属性题、字母题和名单题不在此列。</p>
+            </div>
+            <ol class="topq" id="topq-list"></ol>
+          </section>
+
+          <section class="panel balance-panel" aria-labelledby="bal-title">
+            <div class="panel-head">
+              <h2 id="bal-title">每一刀，切得多均匀？</h2>
+              <p id="bal-sub">以较大一侧占本节点候选数的比例衡量。</p>
+            </div>
+            <div class="balance-big">
+              <strong id="bal-pct">0%</strong>
+              <span id="bal-pct-label">的分割两边完全对半，或只差 1 个候选。</span>
+            </div>
+            <dl class="balance-list" id="balance-list"></dl>
+            <div class="root-spot">
+              <span class="root-tag">第一问</span>
+              <p class="root-q" id="root-q">它能用切石机切出来吗？</p>
+              <div class="split-bar" id="root-split">
+                <span class="sb-y" id="root-sb-y" style="width:50%"></span>
+                <span class="sb-n" id="root-sb-n" style="width:50%"></span>
+              </div>
+              <div class="split-labels">
+                <span class="split-yes" id="root-yes">是 · 0 个</span>
+                <span class="split-no" id="root-no">否 · 0 个</span>
+              </div>
+            </div>
+            <p class="fineprint" id="fineprint"></p>
+          </section>
+        </div>
+
+        <section class="tree-method">
+          <h2>这棵树是怎么造出来的</h2>
+          <div class="method-cols">
+            <div>
+              <h3>01 · 候选与位图</h3>
+              <p id="m1a"></p>
+              <p id="m1b"></p>
+            </div>
+            <div>
+              <h3>02 · 动态属性题</h3>
+              <p id="m2a"></p>
+              <p id="m2b"></p>
+            </div>
+            <div>
+              <h3>03 · 贪心与兜底</h3>
+              <p id="m3a"></p>
+              <p id="m3b"></p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="coverage-note">
+          <div>
+            <h2>覆盖范围说明</h2>
+            <p id="coverage-text">候选共 39,526 个 = 1,686 个物品形态（来自物品注册表）+ 37,840 个方块状态（全部 1,311 个注册方块的每一种属性组合）。方块状态按属性拆开，例如 1,296 种红石线、1,350 种音符盒都各自单独成候选；“物品形态”与它的“方块状态”是两个不同答案。不含物品 NBT、附魔、药水效果、实体或容器内容等运行时数据。</p>
+          </div>
+          <div class="coverage-cmd">
+            <span>重新生成并验证</span>
+            <code>npm run build &amp;&amp; npm run verify</code>
+            <span id="verify-count">740,532 项独立检查</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>二分方块</strong> · Minecraft 26.4.1 物品形态与方块状态二分树
+        <p class="footer-caveat" id="footer-caveat">覆盖全部注册物品形态与方块状态，不含物品 NBT、附魔、实体或运行时数据；语义题来自 mcmeta 与 PrismarineJS 快照，动态属性题与字母 / 名单题在树内即时生成。</p>
+      </div>
+      <div class="footer-src">
+        <a href="#/" >首页</a> · <a href="#/play">开始二分</a> · <a href="#/tree">树与数据</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:24px;text-align:center">二分方块需要启用 JavaScript 才能运行。</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
